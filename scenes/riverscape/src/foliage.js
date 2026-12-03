@@ -69,7 +69,7 @@ const leafCoverageGLSL = /* glsl */ `
 // Submerged leaves show almost no specular reflection: leaf tissue and water have
 // nearly the same refractive index, so what reaches the eye is diffuse reflection
 // and light transmitted through the thin blade.
-export function foliageMaterial() {
+export function foliageMaterial({ detail = true, cacheKey = "aquatic-leaves-v3" } = {}) {
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     roughness: 0.58,
@@ -94,7 +94,7 @@ export function foliageMaterial() {
       `varying vec2 leafUv; varying vec3 leafPosition; varying float vThin; varying float vLeafKind;
       ${leafCoverageGLSL}
     ` + shader.fragmentShader;
-    shader.fragmentShader = shader.fragmentShader.replace(
+    if (detail) shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       /* glsl */ `#include <color_fragment>
       // The midrib highlight fades once a leaf is only a few pixels wide, so needle
@@ -113,7 +113,7 @@ export function foliageMaterial() {
       if(vLeafKind < .5 && vThin > .7 && edge > .65) diffuseColor.a=.75;
     `,
     );
-    shader.fragmentShader = shader.fragmentShader.replace(
+    if (detail) shader.fragmentShader = shader.fragmentShader.replace(
       "#include <normal_fragment_maps>",
       /* glsl */ `#include <normal_fragment_maps>
       float rib = exp(-pow((leafUv.x-.5)*60.,2.))*.0015;
@@ -136,7 +136,7 @@ export function foliageMaterial() {
       `,
     });
   };
-  material.customProgramCacheKey = () => "aquatic-leaves-v3";
+  material.customProgramCacheKey = () => cacheKey;
   return material;
 }
 

@@ -108,8 +108,8 @@ assert.equal(riverFrameRate('ultra', 0), 0);
 assert.equal(riverFrameRate('ultra', NaN), 0);
 assert.equal(riverFrameRate('ultra', 20), 20);
 assert.equal(riverQualityName('ultra'), 'ultra');
-assert.equal(qualityName('ultra'), 'balanced', 'Ultra must remain specific to Riverscape');
+assert.equal(qualityName('ultra'), 'balanced', 'The shared quality defaults exclude the tank-specific Ultra profile');
 assert.equal(renderSettings({ profile: 'ultra', pixelRatio: NaN }).resolution, 1.5);
 assert.deepEqual(framebufferSize(1080, 1920, ultra.resolution, 8192, ultra.maxPixels),
   { width: 2160, height: 3840, scale: 2 });
-console.log('PASS: Riverscape native/4K/portrait resolution, battery fallback, host rate caps and Reefscape profile isolation');
+console.log('PASS: Neon Tetra with Cherry native/4K/portrait resolution, battery fallback, host rate caps and shared quality defaults');

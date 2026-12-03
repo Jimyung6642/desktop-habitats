@@ -87,7 +87,7 @@ export function createDistantPlanting(scene) {
 // Cache the actual static aquascape in a reflected camera. Ripples distort that
 // image every frame; fish and shrimp are excluded so no animal leaves a frozen
 // reflection. Only a camera/aspect change rebakes it, with no recurring extra pass.
-export function createWaterSurface(scene) {
+export function createWaterSurface(scene, { width = 58, depth = 32, centerZ = -2.4 } = {}) {
   const reflectedObjects=new Set(scene.children);
   const reflection=new THREE.WebGLRenderTarget(1024,576,{
     type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,
@@ -99,11 +99,12 @@ export function createWaterSurface(scene) {
   const clipPlane=new THREE.Plane(vec(0,-1,0),SURFACE_Y);
   let baked=false;
 
-  const geometry=new THREE.PlaneGeometry(58,32,112,64);
-  geometry.rotateX(-Math.PI/2);geometry.translate(0,SURFACE_Y,-2.4);
+  const geometry=new THREE.PlaneGeometry(width,depth,112,64);
+  geometry.rotateX(-Math.PI/2);geometry.translate(0,SURFACE_Y,centerZ);
   const material=new THREE.ShaderMaterial({
     uniforms:{
       surfaceTime:waterTime,reflectionMap:{value:reflection.texture},
+      waterlineZ:{value:centerZ-depth/2},
       reflectionMatrix:{value:textureMatrix},
     },
     vertexShader:`
@@ -122,6 +123,7 @@ export function createWaterSurface(scene) {
     fragmentShader:`
       uniform float surfaceTime;
       uniform sampler2D reflectionMap;
+      uniform float waterlineZ;
       varying vec4 reflectedCoord;
       varying vec3 waterPosition;
       void main() {
@@ -138,7 +140,7 @@ export function createWaterSurface(scene) {
         float mirror=1.-smoothstep(.60,.78,abs(view.y));
         vec3 color=mix(vec3(.32,.43,.36),reflected*.86+vec3(.018,.027,.022),.88*mirror+.10);
         float glint=pow(max(0.,sin(a*.7+b*.2)),26.)*.035;
-        float waterline=(1.-smoothstep(0.,.12,p.y+18.4))*.18;
+        float waterline=(1.-smoothstep(0.,.12,p.y-waterlineZ))*.18;
         color+=vec3(.64,.76,.69)*(glint+waterline);
         gl_FragColor=vec4(color,.97);
         #include <tonemapping_fragment>

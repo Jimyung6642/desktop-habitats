@@ -19,27 +19,32 @@ let sceneHost = "local"
 
 /// The scenes the app can show, each a directory under scenes/ with a wallpaper.html.
 enum Habitat: String, CaseIterable {
-  case riverscape, reefscape
+  // Keep the resource path stable for existing browser links and installations.
+  case neonTetraWithCherry = "riverscape"
+  case waterLily = "water-lily"
 
-  var title: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
+  var title: String {
+    switch self {
+    case .neonTetraWithCherry: "Neon Tetra with Cherry"
+    case .waterLily: "Water Lily"
+    }
+  }
+  var supportsFeeding: Bool { self == .neonTetraWithCherry }
   var page: String { "/scenes/\(rawValue)/wallpaper.html" }
   /// What shows before the page has drawn anything, matched to each scene's own dark.
   var background: NSColor {
-    switch self {
-    case .riverscape: NSColor(calibratedRed: 0.031, green: 0.055, blue: 0.047, alpha: 1)
-    case .reefscape: NSColor(calibratedRed: 0.043, green: 0.094, blue: 0.145, alpha: 1)
-    }
+    NSColor(calibratedRed: 0.031, green: 0.055, blue: 0.047, alpha: 1)
   }
 
-  /// Riverscape until somebody picks otherwise. The choice outlives a restart.
+  /// Retired or unrecognized selections fall back to the established tank.
   static var selected: Habitat {
-    get { UserDefaults.standard.string(forKey: "habitat").flatMap(Habitat.init) ?? .riverscape }
+    get { UserDefaults.standard.string(forKey: "habitat").flatMap(Habitat.init) ?? .neonTetraWithCherry }
     set { UserDefaults.standard.set(newValue.rawValue, forKey: "habitat") }
   }
 }
 
-/// Riverscape's rendering preference is independent of Reefscape and survives a restart.
-enum RiverscapeQuality: String, CaseIterable {
+/// The tank's rendering preference survives a restart.
+enum TankQuality: String, CaseIterable {
   case eco, balanced, detail, ultra
 
   var title: String {
@@ -60,7 +65,8 @@ enum RiverscapeQuality: String, CaseIterable {
     }
   }
 
-  static var selected: RiverscapeQuality {
+  // Retain the original key so renaming the tank preserves its quality preference.
+  static var selected: TankQuality {
     get { UserDefaults.standard.string(forKey: "riverscapeQuality").flatMap(Self.init) ?? .ultra }
     set { UserDefaults.standard.set(newValue.rawValue, forKey: "riverscapeQuality") }
   }
@@ -131,7 +137,7 @@ final class Wallpaper: NSObject, WKNavigationDelegate {
   private var rate = 0
   private var battery = false
   private let habitat: Habitat
-  private var riverscapeQuality = RiverscapeQuality.selected
+  private var tankQuality = TankQuality.selected
 
   init(screen: NSScreen, root: URL, habitat: Habitat) {
     self.habitat = habitat
@@ -209,7 +215,7 @@ final class Wallpaper: NSObject, WKNavigationDelegate {
     window.setFrame(screen.frame, display: true)
     window.orderFrontRegardless()
 
-    let qualityQuery = habitat == .riverscape ? "?quality=\(riverscapeQuality.rawValue)" : ""
+    let qualityQuery = "?quality=\(tankQuality.rawValue)"
     view.load(URLRequest(url: URL(string: "\(sceneScheme)://\(sceneHost)\(habitat.page)\(qualityQuery)")!))
   }
 
@@ -245,9 +251,8 @@ final class Wallpaper: NSObject, WKNavigationDelegate {
     send()
   }
 
-  func setRiverscapeQuality(_ quality: RiverscapeQuality) {
-    guard habitat == .riverscape else { return }
-    riverscapeQuality = quality
+  func setTankQuality(_ quality: TankQuality) {
+    tankQuality = quality
     send()
   }
 
@@ -255,7 +260,7 @@ final class Wallpaper: NSObject, WKNavigationDelegate {
     guard loaded else { return }
     view.evaluateJavaScript(
       """
-      \(habitat == .riverscape ? "typeof habitatQuality === 'function' && habitatQuality('\(riverscapeQuality.rawValue)');" : "")
+      typeof habitatQuality === 'function' && habitatQuality('\(tankQuality.rawValue)');
       typeof habitatPower === 'function' && habitatPower(\(battery ? "true" : "false"));
       typeof habitatRate === 'function' && habitatRate(\(rate));
       """)
@@ -304,6 +309,7 @@ final class Wallpaper: NSObject, WKNavigationDelegate {
         const context = canvas && canvas.getContext('webgl2');
         return JSON.stringify({
           pixels: canvas && [canvas.width, canvas.height],
+          title: document.title,
           covered: !document.querySelector('#loading').hidden,
           webgl2: Boolean(context),
           gpu: context && context.getParameter(context.RENDERER),
@@ -348,7 +354,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private let pause = NSMenuItem()
   private let feed = NSMenuItem()
   private var habitatItems: [NSMenuItem] = []
-  private let qualityMenu = NSMenuItem(title: "Riverscape Quality", action: nil, keyEquivalent: "")
+  private let qualityMenu = NSMenuItem(title: "Quality", action: nil, keyEquivalent: "")
   private var qualityItems: [NSMenuItem] = []
   private var habitat = Habitat.selected
   private var applied = 0
@@ -470,7 +476,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
   /// Power depends on the machine and display; it must be measured on the target Mac.
   func applyRate() {
     let battery = onBattery
-    let full = habitat == .riverscape ? RiverscapeQuality.selected.frameRate(onBattery: battery) : (battery ? 30 : 60)
+    let full = TankQuality.selected.frameRate(onBattery: battery)
     let still = stopped || lowPower || !awake
     // Read the window list once for all displays, and never while deliberately still.
     let blockers = still ? [] : windowBlockers()
@@ -585,17 +591,16 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let environment = NSMenuItem(title: "Environment", action: nil, keyEquivalent: "")
     environment.submenu = environments
     menu.addItem(environment)
-    let qualities = NSMenu(title: "Riverscape Quality")
+    let qualities = NSMenu(title: qualityMenu.title)
     qualities.autoenablesItems = false
-    for choice in RiverscapeQuality.allCases {
-      let item = NSMenuItem(title: choice.title, action: #selector(selectRiverscapeQuality), keyEquivalent: "")
+    for choice in TankQuality.allCases {
+      let item = NSMenuItem(title: choice.title, action: #selector(selectTankQuality), keyEquivalent: "")
       item.target = self
       item.representedObject = choice.rawValue
       qualities.addItem(item)
       qualityItems.append(item)
     }
     qualityMenu.submenu = qualities
-    qualityMenu.isHidden = habitat != .riverscape
     menu.addItem(qualityMenu)
     menu.addItem(.separator())
     feed.title = "Feed"
@@ -622,9 +627,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     for item in habitatItems {
       item.state = item.representedObject as? String == habitat.rawValue ? .on : .off
     }
-    qualityMenu.isHidden = habitat != .riverscape
     for item in qualityItems {
-      item.state = item.representedObject as? String == RiverscapeQuality.selected.rawValue ? .on : .off
+      item.state = item.representedObject as? String == TankQuality.selected.rawValue ? .on : .off
     }
     state.title =
       lowPower
@@ -643,7 +647,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     pause.isEnabled = !lowPower
     // Food that nothing is going to draw would sit in still water until the tank started
     // again and then all arrive at once, so Feed says so rather than promising a feeding.
-    feed.isEnabled = applied > 0
+    feed.isHidden = !habitat.supportsFeeding
+    feed.isEnabled = habitat.supportsFeeding && applied > 0
   }
 
   /// Every screen, because each one runs its own tank with its own fish rather than one
@@ -665,11 +670,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     build()
   }
 
-  @objc private func selectRiverscapeQuality(_ sender: NSMenuItem) {
-    guard habitat == .riverscape, let name = sender.representedObject as? String,
-      let chosen = RiverscapeQuality(rawValue: name) else { return }
-    RiverscapeQuality.selected = chosen
-    for screen in screens { screen.setRiverscapeQuality(chosen) }
+  @objc private func selectTankQuality(_ sender: NSMenuItem) {
+    guard let name = sender.representedObject as? String,
+      let chosen = TankQuality(rawValue: name) else { return }
+    TankQuality.selected = chosen
+    for screen in screens { screen.setTankQuality(chosen) }
     applyRate()
   }
 

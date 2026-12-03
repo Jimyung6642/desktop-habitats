@@ -1,4 +1,4 @@
-# Riverscape textures
+# Neon Tetra with Cherry textures
 
 Photographic textures from Poly Haven, redistributed under [CC0](https://polyhaven.com/license).
 Files are bundled locally; the wallpaper makes no requests to Poly Haven at runtime.

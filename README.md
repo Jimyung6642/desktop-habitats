@@ -1,21 +1,23 @@
 # Desktop Habitats
 
 This fork of [Chase Lean's Desktop Habitats](https://github.com/chaseleantj/desktop-habitats)
-expands Riverscape with a forest aquascape, 29 neon tetras, five interactive cherry shrimp,
+includes Neon Tetra with Cherry: a forest aquascape with 29 neon tetras, five interactive cherry shrimp,
 layered background planting, a reflective water surface and detailed wood and stone materials.
-See the [Riverscape guide](scenes/riverscape/README.md) for the rendering and behavior details.
+See the [Neon Tetra with Cherry guide](scenes/riverscape/README.md) for the rendering and behavior details.
 
-![Riverscape forest aquarium with neon tetras and cherry shrimp](docs/images/riverscape-wide.png)
+![Neon Tetra with Cherry forest aquarium with neon tetras and cherry shrimp](docs/images/riverscape-wide.png)
+
+See the [Water Lily guide](scenes/water-lily/README.md) for the plant layout draft.
+
+![Water Lily plant layout draft](docs/images/water-lily-wide.png)
 
 [![Desktop Habitats aquarium demo](docs/images/demo.gif)](docs/videos/demo.mp4)
 
 Have you always wanted an aquarium? Now you can have it, right on your desktop :)
 
-The fish react to your cursor and compete for food, while the plants sway in a slow current. There are two environments: **Riverscape**, a planted freshwater aquarium, and **Reefscape**, a saltwater tank.
+The fish react to your cursor and compete for food, while the plants sway in a slow current. Choose **Neon Tetra with Cherry**, a forest aquarium with fish and shrimp, or **Water Lily**, a plant layout draft with curved, clean lily leaves framing open water above dark aquasoil.
 
-![Reefscape, a saltwater tank with clownfish around an anemone](docs/images/reefscape-wide.png)
-
-The scene is rendered live with Three.js and WebGL2. Everything runs locally, with no account or internet connection needed after setup. Desktop wallpaper support is **macOS only** for now; both environments also run in a browser. The Mac app starts with Riverscape and remembers the environment you pick from its menu.
+The scene is rendered live with Three.js and WebGL2. Everything runs locally, with no account or internet connection needed after setup. Desktop wallpaper support is **macOS only** for now; the aquarium also runs in a browser. The Mac app remembers your selected environment and shows it on every screen.
 
 ## Install on Mac
 
@@ -41,8 +43,8 @@ You don't need Node.js for the wallpaper. If you already have it, `npm run wallp
 
 Click the fish icon in the menu bar:
 
-- **Environment** switches every screen between Riverscape and Reefscape and remembers your choice.
-- **Feed** drops 30 pellets into each screen's Riverscape tank, or eight in Reefscape. Uneaten pellets dissolve after 20–40 seconds of running simulation time in Riverscape and 36 seconds in Reefscape, measured from when they touch the water.
+- **Environment** switches every screen between **Neon Tetra with Cherry** and **Water Lily**, and remembers your choice.
+- **Feed**, available in Neon Tetra with Cherry, drops 30 pellets into each screen's tank. Uneaten pellets dissolve after 20–40 seconds of running simulation time, measured from when they touch the water.
 - **Pause / Resume** controls the animation. Your choice is remembered across restarts.
 - **Quit** closes the app until you open it again or next sign in.
 
@@ -58,9 +60,9 @@ The desktop app supports macOS only. The browser preview needs a browser with We
 
 It uses more power than a still wallpaper because it renders a 3D scene. The amount depends on your Mac, screen resolution and number of displays. There isn't a measured battery-life estimate yet.
 
-Both scenes stop rendering when paused or hidden. The wallpaper also responds to window coverage, battery power, Low Power Mode and screen sleep. Riverscape defaults to Ultra, with up to 4K rendering and a 30 fps cap; on battery, Ultra uses the Balanced pixel budget and a 20 fps cap. Reefscape retains its Balanced default.
+The aquarium stops rendering when paused or hidden. The wallpaper also responds to window coverage, battery power, Low Power Mode and screen sleep. Both wallpapers default to Ultra, with up to 4K rendering and a 30 fps cap; on battery, Ultra uses the Balanced pixel budget and a 20 fps cap.
 
-With the Balanced profile, both environments use these limits:
+With the Balanced profile, the aquarium uses these limits:
 
 | Desktop state | Frame rate |
 | --- | --- |
@@ -69,11 +71,11 @@ With the Balanced profile, both environments use these limits:
 | Almost entirely covered | Stopped |
 | Low Power Mode, locked screen or sleeping display | Stopped |
 
-Pause it from the menu when you want a still aquarium, or quit to close the app completely. The browser previews offer Eco, Balanced and Detail profiles, plus Ultra in Riverscape; actual frame rates depend on the device and scene. Battery life has not been measured.
+Pause it from the menu when you want a still aquarium, or quit to close the app completely. The browser preview offers Eco, Balanced, Detail and Ultra profiles; actual frame rates depend on the device and scene. Battery life has not been measured.
 
 ### Does it monitor my keystrokes?
 
-No. The wallpaper does not listen to typing in other apps or record keystrokes. Both browser previews handle Space to pause or resume, F for fullscreen, and H to hide or show controls while the aquarium has focus.
+No. The wallpaper does not listen to typing in other apps or record keystrokes. The browser preview handles Space to pause or resume, F for fullscreen, and H to hide or show controls while the aquarium has focus.
 
 The wallpaper reads your cursor position so the fish can react. It also checks window positions and sizes to estimate how much of the desktop is visible. It does not capture the contents of those windows, store cursor history, or send this information anywhere.
 
@@ -111,7 +113,7 @@ sh wallpaper/uninstall.sh
 
 Or use `npm run unwallpaper`. This stops the app, removes its login item and deletes the installed app.
 
-The still image at `~/Pictures/Desktop Habitats.png` stays behind, along with the desktop picture setting. Choose your previous wallpaper in System Settings, then delete the image if you no longer want it. The saved pause and environment preferences are also retained.
+The still image at `~/Pictures/Desktop Habitats.png` stays behind, along with the desktop picture setting. Choose your previous wallpaper in System Settings, then delete the image if you no longer want it. The saved pause and quality preferences are also retained.
 
 ## Try it in a browser
 
@@ -125,10 +127,10 @@ Open [the local preview](http://127.0.0.1:8080). There is no `npm install` step;
 
 - Click the water to drop food.
 - Move the pointer near the fish to interact.
-- Swipe or scroll through the gallery, or use the left and right arrow keys. Open the image or name to enter a scene.
-- Use **Pause / Resume**, **Feed**, **Fullscreen** and **Hide controls** in either scene. **Show controls** brings the controls back.
+- Open either aquarium image or name to enter the preview. Water Lily currently contains plants only.
+- Use **Pause / Resume**, **Feed**, **Fullscreen** and **Hide controls** in the aquarium. **Show controls** brings the controls back.
 - Press **Space** to pause or resume, **F** for fullscreen, and **H** to hide or show controls while the aquarium has focus.
-- **Quality** offers Eco (20 fps), Balanced (30 fps) and Detail (60 fps). Riverscape also offers Ultra (30 fps, up to 4K), its default; Reefscape defaults to Balanced. Each scene remembers its own selection. These are frame-rate caps; lower profiles also reduce rendering resolution. The macOS menu includes **Riverscape Quality** for the live wallpaper.
+- **Quality** offers Eco (20 fps), Balanced (30 fps), Detail (60 fps) and Ultra (30 fps, up to 4K), the default. Each browser preview remembers its own selection. These are frame-rate caps; lower profiles also reduce rendering resolution. The macOS menu includes **Quality** for the live wallpaper.
 
 Reduce Motion starts the preview paused. Serve the page over HTTP; opening `index.html` directly will not load its JavaScript modules. Any static server also works, such as `python3 -m http.server 8080 --bind 127.0.0.1` if you have Python installed.
 
@@ -137,4 +139,4 @@ Reduce Motion starts the preview paused. Serve the page over HTTP; opening `inde
 
 Desktop Habitats is [MIT licensed](LICENSE). Three.js 0.180.0 is bundled under its [MIT license](vendor/THREE-LICENSE.txt).
 
-The rock, wood and sand textures come from Poly Haven under [CC0](https://polyhaven.com/license): [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry), [Rough Wood](https://polyhaven.com/a/rough_wood) and [Sand 01](https://polyhaven.com/a/sand_01). Reefscape's rock mesh, pore maps, coral texture and organism meshes are procedural, generated by the scripts in `tools/`.
+The rock, wood and sand textures come from Poly Haven under [CC0](https://polyhaven.com/license): [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry), [Rough Wood](https://polyhaven.com/a/rough_wood) and [Sand 01](https://polyhaven.com/a/sand_01).

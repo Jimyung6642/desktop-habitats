@@ -1,4 +1,4 @@
-# Riverscape
+# Neon Tetra with Cherry
 
 A planted forest aquarium based on the supplied aquascape reference: staggered upright
 driftwood, low green planting and dark stones edging a winding golden sand path.
@@ -85,7 +85,7 @@ this is a real-time procedural model, not photographic or path-traced imagery.
 
 ## Rendering quality
 
-Riverscape defaults to **Ultra**, rendering at least 1.5× CSS resolution up
+Neon Tetra with Cherry defaults to **Ultra**, rendering at least 1.5× CSS resolution up
 to **3840 × 2160 pixels** (8.29 MP), with a **30 fps** target. A 1920 × 1080 display
 renders at 2880 × 1620 and downsamples for cleaner leaves, fish fins and antennae;
 Retina uses its native density within the cap. Larger displays preserve
@@ -104,8 +104,7 @@ resources even while paused. Texture filtering uses up to 16× anisotropy where 
 The stones' contact shadows are instanced. The distant plants and trees each add one
 draw call, and the water reflection adds no recurring scene render pass.
 
-In the browser, use the quality selector. Riverscape stores its choice independently
-from Reefscape. In the macOS menu, choose **Riverscape Quality → Ultra · Up to 4K**;
+In the browser, use the quality selector; its choice is remembered. In the macOS menu, choose **Quality → Ultra · Up to 4K**;
 the native preference survives app restarts and applies to every display.
 
 ## Development

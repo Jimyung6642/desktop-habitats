@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b1825" />
+    <meta name="theme-color" content="#080e0c" />
     <meta
       name="description"
-      content="A saltwater aquarium with three clownfish, a host anemone, small shoals and cleaner shrimp. A local, interactive 3D aquarium preview."
+      content="A quiet planted aquarium with curved water lily leaves, asymmetric planting, open water and clustered hairgrass over dark aquasoil."
     />
-    <title>Reefscape • Desktop Habitats</title>
+    <title>Water Lily • Desktop Habitats</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script type="importmap">
@@ -20,23 +20,19 @@
     </script>
   </head>
   <body>
-    <main id="habitat" aria-label="Interactive saltwater aquarium">
+    <main id="habitat" aria-label="Interactive freshwater aquarium">
       <canvas
         id="scene"
+        aria-label="Broad green and bronze water lily leaves layered through clear water, with curved stems, a rippling waterline and small grass tufts over dark soil. Space pauses. F enters fullscreen. H hides controls."
         tabindex="0"
-        aria-label="A saltwater tank with three clownfish, an anemone, small reef fish and cleaner shrimp. Click to feed. Space pauses. F enters fullscreen. H hides controls."
       ></canvas>
       <nav class="chrome" aria-label="Aquariums">
         <a class="home-link" href="../../" aria-label="Habitats home">Habitats</a>
-        <div class="scene-nav">
-          <a href="../riverscape/">Riverscape</a>
-          <span aria-current="page">Reefscape</span>
-        </div>
+        <p class="interaction-hint">Water Lily · Plant layout draft</p>
       </nav>
       <footer class="chrome" aria-label="Aquarium controls">
         <div class="buttons">
           <button disabled id="pause" aria-pressed="false" title="Space">Pause</button>
-          <button disabled id="feed">Feed</button>
           <button disabled id="fullscreen" title="F">Fullscreen</button>
         </div>
         <div class="preferences">
@@ -44,6 +40,7 @@
             <option value="eco">Eco</option>
             <option value="balanced" selected>Balanced</option>
             <option value="detail">Detail</option>
+            <option value="ultra">Ultra · Up to 4K</option>
           </select>
           <button disabled id="hide" title="H">Hide controls</button>
         </div>
